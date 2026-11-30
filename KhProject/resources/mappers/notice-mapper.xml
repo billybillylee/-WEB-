@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="noticeMapper">
+
+	<select id="selectNoticeCount" resultType="_int">
+		SELECT COUNT(*)
+		FROM TB_NOTICE
+		WHERE STATUS = 'N'
+	</select>
+
+	<select id="selectNoticeList" parameterType="map" resultType="com.kh.notice.model.dto.NoticeDto">
+		SELECT N.NOTICE_NO AS noticeNo,
+		       N.NOTICE_TITLE AS noticeTitle,
+		       N.NOTICE_CONTENT AS noticeContent,
+		       M.MEMBER_NAME AS memberId,
+		       N.COUNT AS count,
+		       N.CREATE_DATE AS createDate,
+		       N.STATUS AS status
+		FROM TB_NOTICE N
+		JOIN TB_MEMBER M ON N.MEMBER_ID = M.MEMBER_ID
+		WHERE N.STATUS = 'N'
+		ORDER BY N.NOTICE_NO DESC
+		OFFSET #{offset} ROWS FETCH NEXT #{boardLimit} ROWS ONLY
+	</select>
+	
+	<update id="updateNoticeCount" parameterType="_long">
+		UPDATE TB_NOTICE
+		SET COUNT = COUNT + 1
+		WHERE NOTICE_NO = #{noticeNo}
+		  AND STATUS = 'N'
+	</update>
+	
+	<select id="selectNotice" parameterType="_long" resultType="com.kh.notice.model.dto.NoticeDto">
+	SELECT N.NOTICE_NO AS noticeNo,
+	       N.NOTICE_TITLE AS noticeTitle,
+	       N.NOTICE_CONTENT AS noticeContent,
+	       M.MEMBER_NAME AS memberId,
+	       N.COUNT AS count,
+	       N.CREATE_DATE AS createDate,
+	       N.STATUS AS status
+	FROM TB_NOTICE N
+	JOIN TB_MEMBER M ON N.MEMBER_ID = M.MEMBER_ID
+	WHERE N.NOTICE_NO = #{noticeNo}
+	  AND N.STATUS = 'N'
+</select>
+
+<insert id="insertNotice" parameterType="com.kh.notice.model.dto.NoticeDto">
+		INSERT INTO TB_NOTICE (
+			NOTICE_NO,
+			NOTICE_TITLE,
+			NOTICE_CONTENT,
+			MEMBER_ID,
+			COUNT,
+			CREATE_DATE,
+			STATUS
+		) VALUES (
+			SEQ_NNO.NEXTVAL,
+			#{noticeTitle},
+			#{noticeContent},
+			#{memberId},
+			0,
+			SYSDATE,
+			'N'
+		)
+	</insert>
+	
+	<update id="updateNotice" parameterType="com.kh.notice.model.dto.NoticeDto">
+		UPDATE TB_NOTICE
+		SET NOTICE_TITLE = #{noticeTitle},
+		    NOTICE_CONTENT = #{noticeContent}
+		WHERE NOTICE_NO = #{noticeNo}
+		  AND STATUS = 'N'
+	</update>
+	
+	<update id="deleteNotice" parameterType="_long">
+		UPDATE TB_NOTICE
+		SET STATUS = 'Y'
+		WHERE NOTICE_NO = #{noticeNo}
+		  AND STATUS = 'N'
+	</update>
+
+</mapper>
